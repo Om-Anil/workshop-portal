@@ -1,0 +1,8 @@
+.env
+__pycache__/
+*.py[cod]
+db.sqlite3
+media/**
+!media/profile_pics/.gitkeep
+staticfiles/
+.venv/

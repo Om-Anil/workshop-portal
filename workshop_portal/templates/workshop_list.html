@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Workshops · Workshop Portal{% endblock %}
+{% block content %}
+{% now "Y-m-d" as current_date %}
+<section class="hero-section">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <span class="hero-eyebrow"><i class="bi bi-stars me-2" aria-hidden="true"></i>Ideas become skills</span>
+      <h1>Learn, Build and <span>Grow</span></h1>
+      <p>Discover technical workshops, seminars and hands-on training sessions.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="#workshop-directory">Explore workshops <i class="bi bi-arrow-down-right ms-2" aria-hidden="true"></i></a>
+        {% if user.is_authenticated %}<a class="btn btn-hero-outline btn-lg" href="{% url 'workshop-create' %}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Create workshop</a>{% endif %}
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+      <div class="hero-art-card"><span class="hero-art-icon"><i class="bi bi-lightbulb-fill"></i></span><span class="hero-art-line line-long"></span><span class="hero-art-line"></span><div class="hero-art-dots"><i></i><i></i><i></i></div></div>
+      <div class="hero-float float-top"><i class="bi bi-mortarboard-fill"></i> Learn something new</div>
+      <div class="hero-float float-bottom"><i class="bi bi-graph-up-arrow"></i> Keep growing</div>
+    </div>
+  </div>
+</section>
+
+<section class="container directory-section" id="workshop-directory">
+  <div class="section-heading">
+    <div><span class="section-kicker">Your next opportunity</span><h2>Explore workshops</h2><p>Learn from practitioners and put new skills into practice.</p></div>
+    {% if user.is_authenticated %}<a class="btn btn-outline-primary d-none d-md-inline-flex" href="{% url 'workshop-create' %}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>New workshop</a>{% endif %}
+  </div>
+
+  <div class="row g-3 stats-row" aria-label="Workshop statistics">
+    <div class="col-12 col-md-4"><div class="stat-card"><span class="stat-icon stat-icon-blue"><i class="bi bi-collection" aria-hidden="true"></i></span><div><span class="stat-label">Total workshops</span><strong>{{ paginator.count }}</strong></div></div></div>
+    <div class="col-12 col-md-4"><div class="stat-card"><span class="stat-icon stat-icon-violet"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span><div><span class="stat-label">Current page</span><strong>{{ page_obj.number }}</strong></div></div></div>
+    <div class="col-12 col-md-4"><div class="stat-card"><span class="stat-icon stat-icon-green"><i class="bi bi-files" aria-hidden="true"></i></span><div><span class="stat-label">Total pages</span><strong>{{ paginator.num_pages }}</strong></div></div></div>
+  </div>
+
+  <div class="workshop-grid">
+    {% for workshop in workshops %}
+      <article class="card workshop-card h-100">
+        <div class="card-body">
+          <div class="workshop-card-top">
+            <span class="workshop-category-icon"><i class="bi bi-laptop" aria-hidden="true"></i></span>
+            {% if workshop.session_date|date:"Y-m-d" >= current_date %}
+              <span class="status-badge status-upcoming"><span></span>Upcoming</span>
+            {% else %}
+              <span class="status-badge status-past"><span></span>Past</span>
+            {% endif %}
+          </div>
+          <h3 class="workshop-title"><a href="{% url 'workshop-detail' workshop.pk %}">{{ workshop.title }}</a></h3>
+          <p class="workshop-speaker"><i class="bi bi-person-workspace" aria-hidden="true"></i><span>Hosted by <strong>{{ workshop.speaker_name }}</strong></span></p>
+          <div class="workshop-meta">
+            <span><i class="bi bi-calendar-event" aria-hidden="true"></i>{{ workshop.session_date|date:'M j, Y' }}</span>
+            <span><i class="bi bi-building" aria-hidden="true"></i>{{ workshop.venue }}</span>
+            <span><i class="bi bi-people" aria-hidden="true"></i>{{ workshop.seat_limit }} seats</span>
+          </div>
+          <a class="workshop-card-link" href="{% url 'workshop-detail' workshop.pk %}" aria-label="View {{ workshop.title }} details">View details <i class="bi bi-arrow-up-right ms-1" aria-hidden="true"></i></a>
+        </div>
+      </article>
+    {% empty %}
+      <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-journals" aria-hidden="true"></i></div>
+        <h3>📚 No workshops yet</h3>
+        <p>Create your first workshop to start learning.</p>
+        {% if user.is_authenticated %}<a class="btn btn-primary" href="{% url 'workshop-create' %}">Create your first workshop <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>{% else %}<a class="btn btn-primary" href="{% url 'signup' %}">Join the community <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>{% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if is_paginated %}
+    <nav class="workshop-pagination" aria-label="Workshop pages">
+      <ul class="pagination justify-content-center align-items-center">
+        {% if page_obj.has_previous %}<li class="page-item"><a class="page-link page-link-direction" href="?page={{ page_obj.previous_page_number }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Previous</a></li>{% else %}<li class="page-item disabled"><span class="page-link page-link-direction"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Previous</span></li>{% endif %}
+        {% for number in paginator.page_range %}<li class="page-item {% if number == page_obj.number %}active{% endif %}">{% if number == page_obj.number %}<span class="page-link" aria-current="page">{{ number }}<span class="visually-hidden"> (current page)</span></span>{% else %}<a class="page-link" href="?page={{ number }}">{{ number }}</a>{% endif %}</li>{% endfor %}
+        {% if page_obj.has_next %}<li class="page-item"><a class="page-link page-link-direction" href="?page={{ page_obj.next_page_number }}">Next<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></a></li>{% else %}<li class="page-item disabled"><span class="page-link page-link-direction">Next<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></span></li>{% endif %}
+      </ul>
+      <p class="pagination-caption">Page {{ page_obj.number }} of {{ paginator.num_pages }}</p>
+    </nav>
+  {% endif %}
+</section>
+{% endblock %}

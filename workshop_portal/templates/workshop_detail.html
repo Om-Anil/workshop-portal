@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}{{ workshop.title }} · Workshop Portal{% endblock %}
+{% block content %}
+{% now "Y-m-d" as current_date %}
+<div class="container detail-page">
+  <a href="{% url 'workshop-list' %}" class="back-link"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Back to workshops</a>
+  <article class="detail-card">
+    <div class="detail-cover"><span class="detail-cover-icon"><i class="bi bi-laptop" aria-hidden="true"></i></span><span class="detail-cover-label">Workshop session</span></div>
+    <div class="detail-content">
+      <div class="detail-heading-row">
+        <div>
+          {% if workshop.session_date|date:"Y-m-d" >= current_date %}<span class="status-badge status-upcoming"><span></span>Upcoming</span>{% else %}<span class="status-badge status-past"><span></span>Past</span>{% endif %}
+          <h1>{{ workshop.title }}</h1>
+          <p class="detail-speaker"><i class="bi bi-person-workspace me-2" aria-hidden="true"></i>Presented by <strong>{{ workshop.speaker_name }}</strong></p>
+        </div>
+      </div>
+      <div class="detail-facts">
+        <div class="detail-fact"><span class="detail-fact-icon"><i class="bi bi-calendar-event" aria-hidden="true"></i></span><div><span class="detail-label">Date</span><strong>{{ workshop.session_date|date:'l, F j, Y' }}</strong></div></div>
+        <div class="detail-fact"><span class="detail-fact-icon"><i class="bi bi-building" aria-hidden="true"></i></span><div><span class="detail-label">Venue</span><strong>{{ workshop.venue }}</strong></div></div>
+        <div class="detail-fact"><span class="detail-fact-icon"><i class="bi bi-people" aria-hidden="true"></i></span><div><span class="detail-label">Capacity</span><strong>{{ workshop.seat_limit }} seats</strong></div></div>
+      </div>
+      <div class="detail-description"><h2>About this workshop</h2><div class="description">{{ workshop.description|linebreaks }}</div></div>
+      {% if user.is_authenticated %}<div class="detail-actions"><a class="btn btn-primary" href="{% url 'workshop-update' workshop.pk %}"><i class="bi bi-pencil-square me-2" aria-hidden="true"></i>Edit workshop</a><a class="btn btn-outline-danger" href="{% url 'workshop-delete' workshop.pk %}"><i class="bi bi-trash3 me-2" aria-hidden="true"></i>Delete</a></div>{% endif %}
+    </div>
+  </article>
+</div>
+{% endblock %}

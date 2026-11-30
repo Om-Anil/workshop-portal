@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}My profile · Workshop Portal{% endblock %}
+{% block content %}
+<section class="container profile-page">
+  <div class="profile-heading"><span class="section-kicker">Account settings</span><h1>Your profile</h1><p>Manage your profile picture and account details.</p></div>
+  <div class="profile-layout">
+    <aside class="profile-summary-card">
+      <div class="profile-avatar-wrap">
+        {% if user.profile.image %}<img class="profile-avatar" src="{{ user.profile.image.url }}" alt="{{ user.username }}'s profile picture">{% else %}<div class="profile-avatar profile-avatar-placeholder">{{ user.username|first|upper }}</div>{% endif %}
+      </div>
+      <h2>{{ user.username }}</h2>
+      {% if user.email %}<p class="profile-email">{{ user.email }}</p>{% else %}<p class="profile-email">Email not provided</p>{% endif %}
+      <span class="profile-member-badge"><i class="bi bi-patch-check-fill me-1" aria-hidden="true"></i>Workshop member</span>
+      <div class="profile-summary-divider"></div>
+      <p class="profile-summary-note"><i class="bi bi-shield-check me-2" aria-hidden="true"></i>Your account information is managed securely.</p>
+    </aside>
+
+    <div class="profile-edit-card">
+      <div class="profile-card-heading"><span class="profile-heading-icon"><i class="bi bi-person-bounding-box" aria-hidden="true"></i></span><div><h2>Profile picture</h2><p>Make your account easy to recognize.</p></div></div>
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            <div class="form-text">JPG, JPEG, PNG or WEBP; maximum 2 MB.</div>
+            {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+        {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+        <button class="btn btn-primary" type="submit"><i class="bi bi-cloud-arrow-up me-2" aria-hidden="true"></i>Update picture</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
